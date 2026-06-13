@@ -1,0 +1,26 @@
+[package]
+name = "metabeam-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Dynamic, extensible metadata extraction for any file type: content-based detection, hashes, entropy, EXIF/GPS, image/audio/video, PDF, and archive parsing."
+readme = "../../README.md"
+keywords = ["metadata", "exif", "file-type", "forensics", "parser"]
+categories = ["parsing", "multimedia", "filesystem", "encoding"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+infer = "0.15"
+kamadak-exif = "0.6"
+sha2 = "0.10"
+crc32fast = "1"
+thiserror = "1"
+
+[dev-dependencies]
+crc32fast = "1"
+
+[lints]
+workspace = true

@@ -104,9 +104,9 @@ impl Extractor for JpegExtractor {
                 0xDB => {
                     // Estimate quality from the luminance table only
                     // (table id 0, 8-bit precision).
-                    let is_lum_8bit = body.first().map_or(false, |&b| b == 0x00);
+                    let is_lum_8bit = body.first().is_some_and(|&b| b == 0x00);
                     if is_lum_8bit
-                        && ns.fields.get("quality_estimate").is_none()
+                        && !ns.fields.contains_key("quality_estimate")
                         && body.len() >= 65
                     {
                         if let Some(q) = estimate_ijg_quality(&body[1..65]) {

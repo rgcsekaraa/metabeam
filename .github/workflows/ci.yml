@@ -64,6 +64,8 @@ jobs:
           node-version: "20"
       - name: Test Python bindings
         run: |
+          python -m venv .venv
+          . .venv/bin/activate
           pip install maturin pytest
           cd crates/python
           maturin develop

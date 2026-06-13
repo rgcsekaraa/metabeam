@@ -1,14 +1,11 @@
 name: release-node
 
-# Builds the native Node addon for every platform with napi-rs and publishes the
-# main package plus its per-platform packages to npm when a version tag is pushed.
+# Builds the native Node addon for every platform and publishes a single npm
+# package (`metabeam`) that bundles all platform binaries. The package's loader
+# (index.js) picks the right .node file at runtime, so there are no per-platform
+# sub-packages to install or to trip npm's spam filter.
 #
-# Requires the repository secret NPM_TOKEN (npm automation token).
-#
-# One-time setup before the first release: from crates/node run
-#   npx napi create-npm-dirs
-# and commit the generated npm/ directory so prepublish can assemble the
-# per-platform packages.
+# Requires the repository secret NPM_TOKEN (an automation or 2FA-bypassing token).
 
 on:
   push:
@@ -60,15 +57,18 @@ jobs:
         with:
           node-version: "20"
           registry-url: "https://registry.npmjs.org"
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
         run: npm install
       - uses: actions/download-artifact@v4
         with:
           path: crates/node/artifacts
-      - name: Move artifacts into place
-        run: npx napi artifacts --dir artifacts
+      - name: Generate JS bindings and bundle every platform binary
+        run: |
+          npx napi build --platform --release          # writes index.js, index.d.ts (+ host .node)
+          find artifacts -name '*.node' -exec cp {} . \;
+          ls -1 *.node
       - name: Publish
-        run: npx napi prepublish -t npm --skip-gh-release
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

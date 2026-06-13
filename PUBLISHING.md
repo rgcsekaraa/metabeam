@@ -102,12 +102,18 @@ Tagging a commit `vX.Y.Z` then builds and publishes the wheels.
 
 ## npm (Node)
 
-napi-rs distributes the addon as a small JS package plus one platform package
-per target (e.g. `metabeam-linux-x64-gnu`). The main package depends on the
-right platform package at install time via `optionalDependencies`, so a user
-running `npm install metabeam` pulls only the binary for their machine.
+metabeam ships as a single npm package (`metabeam`) that bundles the native
+addon for every platform. The package's generated `index.js` loads the matching
+`metabeam.<platform>.node` file at runtime. This keeps the install name a plain
+`npm install metabeam` and avoids per-platform sub-packages (napi-rs's default
+split layout creates names like `metabeam-win32-x64-msvc`, which npm's spam
+filter can reject for a new account).
 
-### Manual single-platform test (only installs on a matching machine)
+The tradeoff is download size: the package contains all platforms' binaries
+(about 2 MB packed), so every user gets all of them. For a small library this
+is fine; revisit it only if size becomes a concern.
+
+### Manual single-platform test (only loads on a matching machine)
 
 ```sh
 cd crates/node
@@ -118,23 +124,17 @@ npm publish                            # needs npm credentials
 
 ### Real multi-platform release (recommended)
 
-Use napi-rs's own release flow. The CLI generates a CI workflow for you:
+This is what `.github/workflows/release-node.yml` automates on a version tag:
 
-```sh
-cd crates/node
-npx napi create-npm-dirs        # creates the per-platform package stubs
-# commit the npm/ directory it creates
-```
+1. A build matrix runs `napi build --platform --release --target <triple>` on a
+   native runner per platform (including `ubuntu-24.04-arm` for aarch64 Linux,
+   to avoid cross-linking), uploading each `metabeam.<platform>.node`.
+2. The publish job regenerates `index.js`/`index.d.ts` with `napi build`, copies
+   every uploaded `.node` into `crates/node`, and runs a single
+   `npm publish --access public`.
 
-Then a tag-triggered workflow runs `napi build` on each OS runner, and
-`napi prepublish` publishes the main package together with each
-`@metabeam/*` platform package. The napi-rs docs ("CI" section) have a ready
-template; the key commands the workflow runs are:
-
-```sh
-npx napi build --platform --release        # on each OS/arch runner
-npx napi prepublish -t npm                  # assembles + publishes everything
-```
+The `files` field in `package.json` includes `*.node`, so all binaries are
+packed into the one published tarball.
 
 ## Version bumping
 

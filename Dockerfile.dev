@@ -1,0 +1,8 @@
+# Development image with the full toolchain and helper components.
+FROM rust:1.83
+
+RUN rustup component add clippy rustfmt \
+    && cargo install cargo-audit --locked 2>/dev/null || true
+
+WORKDIR /work
+CMD ["bash"]

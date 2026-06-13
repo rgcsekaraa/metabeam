@@ -1,0 +1,23 @@
+[package]
+name = "metabeam-node"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rgcsekaraa/metabeam"
+rust-version = "1.75"
+description = "Node.js bindings for metabeam metadata extraction."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+metabeam-core = { path = "../core" }
+napi = { version = "2", default-features = false, features = ["napi6", "serde-json"] }
+napi-derive = "2"
+serde_json = "1"
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+lto = true

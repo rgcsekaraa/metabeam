@@ -1,0 +1,7 @@
+/target
+**/target
+crates/node/node_modules
+crates/node/*.node
+crates/node/index.js
+crates/node/index.d.ts
+*.tar.gz

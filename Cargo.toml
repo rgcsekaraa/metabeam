@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/cli"]
+exclude = ["crates/python", "crates/node", "fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rgcsekaraa/metabeam"
+homepage = "https://github.com/rgcsekaraa/metabeam"
+authors = ["The metabeam contributors"]
+rust-version = "1.75"
+
+[workspace.lints.clippy]
+all = "warn"
+

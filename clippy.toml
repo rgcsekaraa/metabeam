@@ -1,0 +1,2 @@
+# Keep parser code defensive and readable.
+too-many-arguments-threshold = 8

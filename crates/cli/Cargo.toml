@@ -1,0 +1,23 @@
+[package]
+name = "metabeam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Command-line metadata extractor for any file type: hashes, entropy, MIME from magic bytes, EXIF/GPS, image/audio/video tags, PDF, archives, and binary headers."
+readme = "../../README.md"
+keywords = ["metadata", "exif", "file-type", "forensics", "extractor"]
+categories = ["command-line-utilities", "parsing", "multimedia"]
+
+[[bin]]
+name = "metabeam"
+path = "src/main.rs"
+
+[dependencies]
+metabeam-core = { path = "../core" }
+clap = { version = "=4.4.18", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

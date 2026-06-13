@@ -3,9 +3,10 @@ name: release-python
 # Builds Python wheels for every platform with maturin and publishes them to
 # PyPI when a version tag is pushed.
 #
-# Authentication: configure PyPI Trusted Publishing for this repo (recommended,
-# no secret needed), or set the repository secret PYPI_API_TOKEN and uncomment
-# the `password` line in the publish job.
+# Authentication: uploads use the repository secret PYPI_API_TOKEN. To switch to
+# PyPI Trusted Publishing instead, drop the `password` line, add a `release`
+# environment with `permissions: id-token: write`, and configure the publisher
+# on PyPI.
 
 on:
   push:
@@ -62,9 +63,6 @@ jobs:
     name: publish to PyPI
     needs: [wheels, sdist]
     runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write # required for PyPI Trusted Publishing
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -73,4 +71,4 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
-          # password: ${{ secrets.PYPI_API_TOKEN }}  # uncomment if not using Trusted Publishing
+          password: ${{ secrets.PYPI_API_TOKEN }}

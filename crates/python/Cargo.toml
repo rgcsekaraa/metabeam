@@ -1,0 +1,18 @@
+[package]
+name = "metabeam-python"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rgcsekaraa/metabeam"
+rust-version = "1.75"
+description = "Python bindings for metabeam metadata extraction."
+
+[lib]
+name = "_metabeam"
+crate-type = ["cdylib"]
+
+[dependencies]
+metabeam-core = { path = "../core" }
+pyo3 = { version = "0.22", features = ["extension-module"] }
+serde_json = "1"
+pythonize = "0.22"

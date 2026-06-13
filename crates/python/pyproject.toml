@@ -1,0 +1,50 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "metabeam"
+description = "Metadata extraction for any file type: detect MIME from magic bytes, read EXIF/GPS, image/audio/video tags, PDF info, archive contents, hashes, and entropy."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT OR Apache-2.0" }
+authors = [{ name = "rgcsekaraa" }]
+keywords = [
+    "metadata",
+    "exif",
+    "gps",
+    "parser",
+    "file-type",
+    "mime",
+    "magic-bytes",
+    "forensics",
+    "metadata-extraction",
+]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+    "Topic :: Multimedia",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/rgcsekaraa/metabeam"
+Homepage = "https://github.com/rgcsekaraa/metabeam"
+Documentation = "https://github.com/rgcsekaraa/metabeam#readme"
+Issues = "https://github.com/rgcsekaraa/metabeam/issues"
+
+[tool.maturin]
+# Standard PyO3 mixed layout: the compiled extension is named `_metabeam` and
+# nested inside the pure-Python `metabeam` package, which re-exports it.
+python-source = "python"
+module-name = "metabeam._metabeam"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

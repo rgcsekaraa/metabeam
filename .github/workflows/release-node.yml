@@ -1,0 +1,74 @@
+name: release-node
+
+# Builds the native Node addon for every platform with napi-rs and publishes the
+# main package plus its per-platform packages to npm when a version tag is pushed.
+#
+# Requires the repository secret NPM_TOKEN (npm automation token).
+#
+# One-time setup before the first release: from crates/node run
+#   npx napi create-npm-dirs
+# and commit the generated npm/ directory so prepublish can assemble the
+# per-platform packages.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: crates/node
+
+jobs:
+  build:
+    name: build (${{ matrix.settings.target }})
+    runs-on: ${{ matrix.settings.host }}
+    strategy:
+      fail-fast: false
+      matrix:
+        settings:
+          - { host: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { host: ubuntu-latest, target: aarch64-unknown-linux-gnu }
+          - { host: macos-latest, target: x86_64-apple-darwin }
+          - { host: macos-latest, target: aarch64-apple-darwin }
+          - { host: windows-latest, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.settings.target }}
+      - name: Install dependencies
+        run: npm install
+      - name: Build
+        run: npx napi build --platform --release --target ${{ matrix.settings.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.settings.target }}
+          path: crates/node/*.node
+          if-no-files-found: error
+
+  publish:
+    name: publish to npm
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Install dependencies
+        run: npm install
+      - uses: actions/download-artifact@v4
+        with:
+          path: crates/node/artifacts
+      - name: Move artifacts into place
+        run: npx napi artifacts --dir artifacts
+      - name: Publish
+        run: npx napi prepublish -t npm --skip-gh-release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
